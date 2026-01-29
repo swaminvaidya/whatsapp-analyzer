@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Analyzer - Upload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1a1a2e;
+        }
+        
+        .tagline {
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e0e7ff;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2d3436;
+            font-size: 0.9rem;
+        }
+        
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        #status.show {
+            display: block;
+        }
+        
+        #status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        #status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        #status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        #results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        #results.show {
+            display: block;
+        }
+        
+        .category {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .category h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .category ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .category li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .category li:last-child {
+            border-bottom: none;
+        }
+        
+        .info-box {
+            background: #e0f7fa;
+            border-left: 4px solid #00acc1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info-box h4 {
+            color: #006064;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 WhatsApp Analyzer</h1>
+        <p class="tagline">AI-powered chat analysis with smart categorization</p>
+        
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">📤</div>
+            <h3>Drop WhatsApp export here</h3>
+            <p>or click to browse</p>
+            <input type="file" id="fileInput" accept=".txt">
+        </div>
+        
+        <div class="date-range">
+            <div class="form-group">
+                <label for="startDate">From Date (Optional)</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="form-group">
+                <label for="endDate">To Date (Optional)</label>
+                <input type="date" id="endDate">
+            </div>
+        </div>
+        
+        <button class="btn" id="analyzeBtn" onclick="analyzeChat()" disabled>
+            🤖 Analyze Chat
+        </button>
+        
+        <div id="status"></div>
+        <div id="results"></div>
+        
+        <div class="info-box">
+            <h4>💡 How to export WhatsApp chat:</h4>
+            <ol style="padding-left: 20px;">
+                <li>Open WhatsApp group/chat</li>
+                <li>Tap ⋮ menu → More → Export chat</li>
+                <li>Choose "Without media"</li>
+                <li>Upload the .txt file here</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        let uploadedFile = null;
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const status = document.getElementById('status');
+        const results = document.getElementById('results');
+        
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+        
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                uploadedFile = file;
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">✅</div>
+                    <h3>${file.name}</h3>
+                    <p>${(file.size / 1024).toFixed(2)} KB</p>
+                `;
+                analyzeBtn.disabled = false;
+                showStatus('File ready to analyze!', 'success');
+            }
+        }
+        
+        async function analyzeChat() {
+            if (!uploadedFile) {
+                showStatus('Please select a file first', 'error');
+                return;
+            }
+            
+            analyzeBtn.disabled = true;
+            showStatus('🤖 Analyzing chat with AI...', 'info');
+            results.classList.remove('show');
+            
+            const formData = new FormData();
+            formData.append('chatExport', uploadedFile);
+            formData.append('startDate', document.getElementById('startDate').value);
+            formData.append('endDate', document.getElementById('endDate').value);
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                displayResults(data);
+                showStatus('✅ Analysis complete!', 'success');
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showStatus('❌ Error: ' + error.message, 'error');
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        }
+        
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `show ${type}`;
+        }
+        
+        function displayResults(data) {
+            let html = `
+                <h2 style="margin-top: 30px; color: #1a1a2e;">📊 Analysis Results</h2>
+                
+                <div class="category">
+                    <strong>Summary:</strong><br>
+                    ${data.totalMessages} messages • ${data.participants} participants • ${data.voiceNotes} voice notes
+                </div>
+            `;
+            
+            if (data.categories.todos && data.categories.todos.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>📋 To-Do List (${data.categories.todos.length})</h3>
+                        <ul>
+                            ${data.categories.todos.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.shopping && data.categories.shopping.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>🛒 Shopping List (${data.categories.shopping.length})</h3>
+                        <ul>
+                            ${data.categories.shopping.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.events && data.categories.events.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>📅 Events (${data.categories.events.length})</h3>
+                        <ul>
+                            ${data.categories.events.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.financial && data.categories.financial.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>💰 Financial (${data.categories.financial.length})</h3>
+                        <ul>
+                            ${data.categories.financial.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.decisions && data.categories.decisions.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>❓ Decisions Needed (${data.categories.decisions.length})</h3>
+                        <ul>
+                            ${data.categories.decisions.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.ideas && data.categories.ideas.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>💡 Ideas (${data.categories.ideas.length})</h3>
+                        <ul>
+                            ${data.categories.ideas.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.categories.info && data.categories.info.length > 0) {
+                html += `
+                    <div class="category">
+                        <h3>ℹ️ Important Info (${data.categories.info.length})</h3>
+                        <ul>
+                            ${data.categories.info.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            results.innerHTML = html;
+            results.classList.add('show');
+        }
+    </script>
+</body>
+</html>
